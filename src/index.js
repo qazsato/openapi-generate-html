@@ -6,6 +6,8 @@ import ejs from 'ejs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { UI } from './constants/index.js'
+import { DEPENDENCIES } from './constants/dependencies.js'
+import { renderAssets } from './utils/assets.js'
 import {
   validateCommandInput,
   validateCommandOutput,
@@ -58,6 +60,11 @@ function getCliOptions() {
       '--theme <theme>',
       'Theme of the HTML page. Choose from light or dark.',
       validateCommandTheme,
+    )
+    .option(
+      '--embedded',
+      'Embed external JS/CSS/fonts into the HTML instead of loading them from a CDN',
+      false,
     )
     .parse(process.argv)
   return program.opts()
@@ -124,8 +131,12 @@ async function renderOpenApiHtml(result) {
     rawApiDocsText = fs.readFileSync(input, 'utf-8')
   }
   const apiDocs = await parseOpenApi(rawApiDocsText, ui)
+  const assets = await renderAssets(DEPENDENCIES[ui], {
+    embedded: result.embedded,
+  })
 
   return ejs.render(template, {
+    assets,
     theme: result.theme,
     title: result.title,
     description: result.description,
