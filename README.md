@@ -40,14 +40,27 @@ npx openapi-generate-html -i openapi.json --theme=dark
 
 ## CLI Options
 
-| command       | default        | description                             |
-| ------------- | -------------- | --------------------------------------- |
-| --input (-i)  |                | Input OpenAPI file path or URL          |
-| --output (-o) | "openapi.html" | Output HTML file name                   |
-| --ui          | "stoplight"    | Choose UI (stoplight / swagger / redoc) |
-| --theme       | "light"        | Choose Theme (light / dark)             |
-| --title       | "OpenAPI Docs" | Title of the HTML page                  |
-| --description |                | Description of the HTML page            |
+| command       | default        | description                                     |
+| ------------- | -------------- | ----------------------------------------------- |
+| --input (-i)  |                | Input OpenAPI file path or URL                  |
+| --output (-o) | "openapi.html" | Output HTML file name                           |
+| --ui          | "stoplight"    | Choose UI (stoplight / swagger / redoc)         |
+| --theme       | "light"        | Choose Theme (light / dark)                     |
+| --title       | "OpenAPI Docs" | Title of the HTML page                          |
+| --description |                | Description of the HTML page                    |
+| --embedded    | false          | Embed library JS, CSS and fonts in the HTML     |
+
+### Embedded mode
+
+By default the generated HTML loads the UI libraries and fonts from public CDNs. With `--embedded` the CLI downloads them at build time and writes them into the HTML file, so the page works offline or behind a firewall. Each download is checked against the same SRI hash the CDN tags use, and the build fails on a mismatch. Fonts referenced from stylesheets are inlined as data URIs.
+
+Downloads are cached in `$XDG_CACHE_HOME/openapi-generate-html` on Linux, `~/Library/Caches/openapi-generate-html` on macOS, and `%LOCALAPPDATA%\openapi-generate-html` on Windows. Cached files are reused even when stale, so later builds work without network access. Delete that folder to force a fresh download.
+
+```sh
+npx openapi-generate-html -i openapi.json --ui swagger --embedded
+```
+
+Expect a file of roughly 1 to 3 MB depending on the UI. The library versions and hashes live in `src/constants/dependencies.js`.
 
 ## UI Pattern
 
